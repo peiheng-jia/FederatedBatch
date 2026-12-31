@@ -1,0 +1,8 @@
+﻿Outcome,Other-donor mean,"A/B, σ = 0","A/B, σ = 2"
+Single-cell Pearson r,0.4944 ± 0.0016,0.7082 ± 0.0054,0.3393 ± 0.0244
+Single-cell Δr,0 (reference),0.2138 ± 0.0050,−0.1551 ± 0.0244
+Single-cell RMSE,0.5530 ± 0.0023,0.4396 ± 0.0037,0.6726 ± 0.0173
+Donor mean Pearson r,0.7665 ± 0.0043,0.9419 ± 0.0049,0.6204 ± 0.0515
+Donor mean Δr,0 (reference),0.1753 ± 0.0071,−0.1461 ± 0.0506
+Donor mean RMSE,0.2660 ± 0.0043,0.1358 ± 0.0061,0.3593 ± 0.0309
+Centered cosine similarity,Undefined,0.8571 ± 0.0102,0.0313 ± 0.0647

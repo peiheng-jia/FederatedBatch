@@ -1,6 +1,8 @@
+"""Render Figure 5A–C from the benchmark CSVs. See analysis/figure5 for D–F."""
+
 import argparse
 from pathlib import Path
-import csv
+from scipy import stats
 
 import numpy as np
 import pandas as pd
@@ -13,25 +15,27 @@ ROOT = Path(__file__).resolve().parents[2]
 INPUT = ROOT / "results" / "plot_inputs" / "figure5"
 OUTPUT = ROOT / "figures" / "redraw" / "figure5"
 
-mpl.rcParams.update({
-    "font.family": "sans-serif",
-    "font.sans-serif": ["Arial", "Helvetica", "Liberation Sans", "DejaVu Sans"],
-    "font.size": 8.5,
-    "axes.titlesize": 10,
-    "axes.labelsize": 9,
-    "xtick.labelsize": 8,
-    "ytick.labelsize": 8,
-    "axes.linewidth": 0.8,
-    "xtick.major.width": 0.8,
-    "ytick.major.width": 0.8,
-    "xtick.major.size": 3,
-    "ytick.major.size": 3,
-    "pdf.fonttype": 42,
-    "ps.fonttype": 42,
-    "svg.fonttype": "none",
-    "savefig.facecolor": "white",
-    "figure.facecolor": "white",
-})
+mpl.rcParams.update(
+    {
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Arial", "Helvetica", "Liberation Sans", "DejaVu Sans"],
+        "font.size": 8.5,
+        "axes.titlesize": 10,
+        "axes.labelsize": 9,
+        "xtick.labelsize": 8,
+        "ytick.labelsize": 8,
+        "axes.linewidth": 0.8,
+        "xtick.major.width": 0.8,
+        "ytick.major.width": 0.8,
+        "xtick.major.size": 3,
+        "ytick.major.size": 3,
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+        "svg.fonttype": "none",
+        "savefig.facecolor": "white",
+        "figure.facecolor": "white",
+    }
+)
 
 PURPLE = "#8B78A5"
 TEAL = "#4F7F83"
@@ -51,8 +55,17 @@ def clean_axis(ax):
 
 
 def panel_label(ax, letter):
-    ax.text(-0.15, 1.08, letter, transform=ax.transAxes, fontsize=13,
-            fontweight="bold", va="top", ha="left", color=INK)
+    ax.text(
+        -0.15,
+        1.08,
+        letter,
+        transform=ax.transAxes,
+        fontsize=13,
+        fontweight="bold",
+        va="top",
+        ha="left",
+        color=INK,
+    )
 
 
 def read_data():
@@ -77,58 +90,167 @@ def read_data():
     dp = pd.read_csv(INPUT / "privacy_accounting.csv")
     dp = dp[np.isclose(dp["delta"], 1e-5)].sort_values("sigma")
 
-    runtime = pd.read_csv(INPUT / "runtime_benchmark.csv")
-    runtime = runtime[(runtime["case"].eq("full_round4_128x102")) &
-                      (runtime["phase"].eq("measured"))].copy()
-    correctness = pd.read_csv(INPUT / "correctness.csv")
-    correctness = correctness[correctness["case"].eq("full_round4_128x102")].copy()
-    return attack, recon, dp, runtime, correctness
+    return attack, recon, dp
 
 
-def draw_a(ax, attack, label=True):
-    rng = np.random.default_rng(42)
-    for i, (method, color) in enumerate(zip(METHODS, COLORS)):
-        vals = attack.loc[attack["display"].eq(method), "auroc"].to_numpy()
-        jitter = np.linspace(-0.07, 0.07, len(vals))
-        ax.scatter(np.full(len(vals), i) + jitter, vals, s=20, facecolor="white",
-                   edgecolor=color, linewidth=0.9, zorder=3)
-        mean = vals.mean()
-        ci = 1.96 * vals.std(ddof=1) / np.sqrt(len(vals))
-        ax.errorbar(i, mean, yerr=ci, fmt="D", ms=5, color=color,
-                    mfc=color, mec="white", mew=0.5, capsize=3, lw=1.3, zorder=4)
-        ax.text(i, mean + (0.018 if mean < 0.98 else -0.025), f"{mean:.3f}",
-                ha="center", va="bottom" if mean < 0.98 else "top", fontsize=7.5, color=INK)
-    ax.axhline(0.5, color=GREY, lw=0.9, ls=(0, (3, 2)), zorder=1)
-    ax.text(2.42, 0.51, "Random", ha="right", va="bottom", color=GREY, fontsize=7)
-    ax.set_xticks(range(3), METHODS)
-    ax.set_ylabel("Attack AUROC")
-    ax.set_ylim(0.46, 1.04)
-    ax.set_title("Membership inference attack", loc="left", pad=8, fontweight="bold")
-    clean_axis(ax)
-    if label: panel_label(ax, "A")
+plt.rcParams.update(
+    {
+        "font.family": "sans-serif",
+        "font.sans-serif": ["Arial", "Helvetica", "Liberation Sans", "DejaVu Sans"],
+        "font.size": 8.0,
+        "axes.titlesize": 9.5,
+        "axes.labelsize": 8.5,
+        "xtick.labelsize": 7.5,
+        "ytick.labelsize": 7.5,
+        "axes.linewidth": 0.75,
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+        "svg.fonttype": "none",
+        "figure.facecolor": "white",
+        "savefig.facecolor": "white",
+    }
+)
+
+
+def clean(ax):
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.tick_params(direction="out", pad=2)
+    ax.grid(False)
+
+
+def lab(ax, letter):
+    ax.text(
+        -0.16,
+        1.08,
+        letter,
+        transform=ax.transAxes,
+        fontsize=12,
+        fontweight="bold",
+        va="top",
+        ha="left",
+        color=INK,
+    )
+
+
+def jit(n, w=0.11):
+    if n <= 1:
+        return np.zeros(n)
+    return np.linspace(-w, w, n)[(np.arange(n) * 5) % n]
+
+
+def panel_a_metrics(holder, attack, metrics, letter="A"):
+    holder.axis("off")
+    inner = GridSpecFromSubplotSpec(
+        1, len(metrics), subplot_spec=holder.get_subplotspec(), wspace=0.36
+    )
+    axes = []
+    labels = {"auroc": "AUROC", "auprc": "AUPRC", "attack_accuracy": "Accuracy"}
+    for j, metric in enumerate(metrics):
+        ax = holder.figure.add_subplot(inner[0, j])
+        axes.append(ax)
+        for i, (method, color) in enumerate(zip(METHODS, COLORS)):
+            vals = attack.loc[attack["display"].eq(method), metric].to_numpy()
+            ax.scatter(
+                i + jit(len(vals), 0.145),
+                vals,
+                s=21,
+                color=color,
+                alpha=0.72,
+                edgecolor="white",
+                linewidth=0.45,
+                zorder=3,
+            )
+            mean = vals.mean()
+            ci = stats.t.ppf(0.975, len(vals) - 1) * stats.sem(vals)
+            low, high = np.clip([mean - ci, mean + ci], 0.0, 1.0)
+            yerr = np.array([[mean - low], [high - mean]])
+            ax.errorbar(
+                i,
+                mean,
+                yerr=yerr,
+                fmt="D",
+                ms=5.4,
+                color=color,
+                mfc=color,
+                mec="white",
+                mew=0.5,
+                capsize=2.8,
+                lw=1.0,
+                zorder=4,
+            )
+            ax.text(
+                i,
+                mean + (0.012 if mean < 0.98 else 0.007),
+                f"{mean:.3f}",
+                ha="center",
+                va="bottom",
+                fontsize=6.8,
+                clip_on=False,
+            )
+        ax.set_xticks(range(3), METHODS)
+        ax.tick_params(axis="x", labelsize=6.2, pad=3)
+        plt.setp(ax.get_xticklabels(), rotation=18, ha="right", rotation_mode="anchor")
+        ax.set_xlim(-0.35, 2.35)
+        ax.set_title(labels[metric], loc="left", pad=4, fontweight="bold")
+        ax.set_ylim(0.48, 1.055)
+        if metric in ("auroc", "attack_accuracy"):
+            ax.axhline(0.5, color="#C2C2C2", lw=0.65, ls=(0, (3, 2)))
+        if metric == "auroc":
+            ax.set_ylabel("Score")
+        else:
+            ax.set_yticklabels([])
+        clean(ax)
+    axes[0].text(
+        0,
+        1.16,
+        "Membership inference attack",
+        transform=axes[0].transAxes,
+        fontsize=9.5,
+        fontweight="bold",
+        ha="left",
+        va="bottom",
+    )
+    lab(axes[0], letter)
 
 
 def box_with_mean(ax, recon, metric, ylabel, better_note):
     arrays = [recon.loc[recon["display"].eq(m), metric].dropna().to_numpy() for m in METHODS]
-    bp = ax.boxplot(arrays, positions=np.arange(3), widths=0.52, patch_artist=True,
-                    showfliers=False, medianprops={"color": "white", "linewidth": 1.2},
-                    whiskerprops={"color": GREY, "linewidth": 0.8},
-                    capprops={"color": GREY, "linewidth": 0.8})
+    bp = ax.boxplot(
+        arrays,
+        positions=np.arange(3),
+        widths=0.52,
+        patch_artist=True,
+        showfliers=False,
+        medianprops={"color": "white", "linewidth": 1.2},
+        whiskerprops={"color": GREY, "linewidth": 0.8},
+        capprops={"color": GREY, "linewidth": 0.8},
+    )
     for patch, color in zip(bp["boxes"], COLORS):
         patch.set_facecolor(color)
         patch.set_alpha(0.78)
         patch.set_edgecolor(color)
         patch.set_linewidth(0.9)
     for i, (arr, color) in enumerate(zip(arrays, COLORS)):
-        ax.scatter(i, arr.mean(), marker="D", s=22, color="white", edgecolor=INK,
-                   linewidth=0.8, zorder=5)
+        ax.scatter(
+            i, arr.mean(), marker="D", s=22, color="white", edgecolor=INK, linewidth=0.8, zorder=5
+        )
         ax.text(i, arr.mean(), f" {arr.mean():.3f}", ha="left", va="center", fontsize=7.2)
     ax.set_xticks(range(3), METHODS)
     ax.tick_params(axis="x", labelsize=6.2, pad=3)
     plt.setp(ax.get_xticklabels(), rotation=18, ha="right", rotation_mode="anchor")
     ax.set_ylabel(ylabel)
-    ax.text(0.99, 1.025, better_note, transform=ax.transAxes, ha="right", va="bottom",
-            fontsize=7.0, color=GREY, clip_on=False)
+    ax.text(
+        0.99,
+        1.025,
+        better_note,
+        transform=ax.transAxes,
+        ha="right",
+        va="bottom",
+        fontsize=7.0,
+        color=GREY,
+        clip_on=False,
+    )
     clean_axis(ax)
 
 
@@ -141,9 +263,18 @@ def draw_b(container, recon, label=True):
     box_with_mean(ax2, recon, "rmse", "Reconstruction RMSE", "Higher = weaker attack")
     ax1.set_ylim(-0.05, 1.02)
     ax2.set_ylim(0.08, 0.70)
-    ax1.text(0, 1.14, "Gene-expression reconstruction", transform=ax1.transAxes,
-             fontsize=10, fontweight="bold", ha="left", va="bottom")
-    if label: panel_label(ax1, "B")
+    ax1.text(
+        0,
+        1.14,
+        "Gene-expression reconstruction",
+        transform=ax1.transAxes,
+        fontsize=10,
+        fontweight="bold",
+        ha="left",
+        va="bottom",
+    )
+    if label:
+        panel_label(ax1, "B")
     return ax1, ax2
 
 
@@ -153,107 +284,60 @@ def draw_c(ax, dp, label=True):
     for xx, yy in zip(x, y):
         ax.text(xx, yy + 0.42, f"{yy:.3f}", ha="center", va="bottom", fontsize=7.5)
     final = dp[np.isclose(dp["sigma"], 2.0)].iloc[0]
-    ax.scatter([final.sigma], [final.epsilon], s=48, color=RED, edgecolor="white",
-               linewidth=0.8, zorder=5)
-    ax.annotate("Selected setting", xy=(final.sigma, final.epsilon), xytext=(2.60, 3.3),
-                arrowprops={"arrowstyle": "-", "lw": 0.8, "color": RED},
-                color=RED, fontsize=7.5, ha="center")
+    ax.scatter(
+        [final.sigma], [final.epsilon], s=48, color=RED, edgecolor="white", linewidth=0.8, zorder=5
+    )
+    ax.annotate(
+        "Selected setting",
+        xy=(final.sigma, final.epsilon),
+        xytext=(2.60, 3.3),
+        arrowprops={"arrowstyle": "-", "lw": 0.8, "color": RED},
+        color=RED,
+        fontsize=7.5,
+        ha="center",
+    )
     ax.set_xlabel("Gaussian noise multiplier, $\\sigma$")
     ax.set_ylabel("Privacy budget, $\\epsilon$ ($\\delta=10^{-5}$)")
     ax.set_xticks(x)
     ax.set_ylim(0, 11.2)
     ax.set_title("Differential privacy accounting", loc="left", pad=8, fontweight="bold")
     clean_axis(ax)
-    if label: panel_label(ax, "C")
-
-
-def draw_d(ax, runtime, correctness, label=True):
-    backend_order = ["plaintext", "secretflow_spu_aby3"]
-    labels = ["Plaintext", "SPU / ABY3"]
-    colors = [TEAL, RED]
-    for i, (backend, color) in enumerate(zip(backend_order, colors)):
-        vals = runtime.loc[runtime["backend"].eq(backend), "wall_clock_seconds"].to_numpy()
-        jitter = np.linspace(-0.06, 0.06, len(vals))
-        ax.scatter(np.full(len(vals), i) + jitter, vals, s=23, facecolor="white",
-                   edgecolor=color, linewidth=0.9, zorder=3)
-        ax.errorbar(i, vals.mean(), yerr=vals.std(ddof=1), fmt="D", ms=6,
-                    color=color, mfc=color, mec="white", mew=0.5, capsize=4, lw=1.3)
-        ax.text(i, vals.mean() + 0.14, f"{vals.mean():.3f} ± {vals.std(ddof=1):.3f} s",
-                ha="center", va="bottom", fontsize=7.5)
-    s = runtime.loc[runtime["backend"].eq("secretflow_spu_aby3"), "wall_clock_seconds"].mean()
-    slowdown = runtime.loc[runtime["backend"].eq("secretflow_spu_aby3"), "slowdown_vs_plaintext"].mean()
-    ae = correctness["a_relative_l2_error"].mean() * 100
-    be = correctness["b_relative_l2_error"].mean() * 100
-    ax.text(0.04, 0.94, f"Slowdown  {slowdown:.1f}×\nA error  {ae:.4f}%\nB error  {be:.4f}%\nSuccess  3/3",
-            transform=ax.transAxes, ha="left", va="top", fontsize=8, linespacing=1.45,
-            color=INK)
-    ax.set_xticks([0, 1], labels)
-    ax.set_ylabel("Wall-clock time (s)")
-    ax.set_ylim(0, 3.15)
-    ax.set_title("Secure computation feasibility", loc="left", pad=8, fontweight="bold")
-    clean_axis(ax)
-    if label: panel_label(ax, "D")
-
-
-def save_all(fig, stem):
-    OUTPUT.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUTPUT / f"{stem}.pdf", bbox_inches="tight")
-    fig.savefig(OUTPUT / f"{stem}.svg", bbox_inches="tight")
-    fig.savefig(OUTPUT / f"{stem}.png", dpi=600, bbox_inches="tight")
-    plt.close(fig)
-
-
-def export_plot_data(attack, recon, dp, runtime, correctness):
-    rows = []
-    for _, r in attack.iterrows():
-        rows.append(["A", "membership_auroc", r["display"].replace("\n", " "),
-                     "seed", int(r.seed), "auroc", r.auroc, "membership_attack.csv"])
-    for _, r in recon.iterrows():
-        for metric in ["pearson", "rmse"]:
-            rows.append(["B", "expression_reconstruction", r["display"].replace("\n", " "),
-                         "target_cell", r.cell_id, metric, r[metric], "reconstruction_per_cell.csv"])
-    for _, r in dp.iterrows():
-        rows.append(["C", "analytic_gaussian_accounting", "Joint cell-level Gaussian release",
-                     "sigma", r.sigma, "epsilon_delta_1e-5", r.epsilon, "privacy_accounting.csv"])
-    for _, r in runtime.iterrows():
-        rows.append(["D", "secure_runtime", r.backend, "repetition", int(r.repetition),
-                     "wall_clock_seconds", r.wall_clock_seconds, "runtime_benchmark.csv"])
-    for metric in ["a_relative_l2_error", "b_relative_l2_error", "b_cosine_similarity",
-                   "reconstructed_remote_gradient_cosine"]:
-        for _, r in correctness.iterrows():
-            rows.append(["D", "secure_correctness", "secretflow_spu_aby3", "repetition",
-                         int(r.repetition), metric, r[metric], "correctness.csv"])
-    with open(OUTPUT / "figure5_plot_data.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["panel", "analysis", "method", "unit_type", "unit_id", "metric", "value", "source_file"])
-        w.writerows(rows)
+    if label:
+        panel_label(ax, "C")
 
 
 def main():
     global INPUT, OUTPUT
-    parser = argparse.ArgumentParser(description="Redraw Figure 5 from bundled plot inputs.")
+    parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, default=INPUT)
     parser.add_argument("--output", type=Path, default=OUTPUT)
     args = parser.parse_args()
-    INPUT = args.input.resolve()
-    OUTPUT = args.output.resolve()
-    attack, recon, dp, runtime, correctness = read_data()
-    export_plot_data(attack, recon, dp, runtime, correctness)
-
-    fig = plt.figure(figsize=(10.0, 7.6))
-    gs = GridSpec(2, 2, figure=fig, hspace=0.48, wspace=0.34,
-                  left=0.08, right=0.98, top=0.95, bottom=0.08)
-    draw_a(fig.add_subplot(gs[0, 0]), attack)
-    draw_b(fig.add_subplot(gs[0, 1]), recon)
-    draw_c(fig.add_subplot(gs[1, 0]), dp)
-    draw_d(fig.add_subplot(gs[1, 1]), runtime, correctness)
-    save_all(fig, "Figure5")
-
-    fig, ax = plt.subplots(figsize=(5.2, 4.0)); draw_a(ax, attack); save_all(fig, "Figure5A_membership_attack")
-    fig = plt.figure(figsize=(6.7, 3.9)); gs = GridSpec(1, 1, figure=fig, left=0.10, right=0.98, top=0.84, bottom=0.16)
-    draw_b(fig.add_subplot(gs[0, 0]), recon); save_all(fig, "Figure5B_expression_reconstruction")
-    fig, ax = plt.subplots(figsize=(5.2, 4.0)); draw_c(ax, dp); save_all(fig, "Figure5C_DP_accounting")
-    fig, ax = plt.subplots(figsize=(5.2, 4.0)); draw_d(ax, runtime, correctness); save_all(fig, "Figure5D_secure_computation")
+    INPUT, OUTPUT = args.input.resolve(), args.output.resolve()
+    attack, recon, dp = read_data()
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    for letter, name in (("A", "membership"), ("B", "reconstruction"), ("C", "accounting")):
+        # Use the original panel dimensions to preserve text spacing and axis limits.
+        fig = plt.figure(figsize=(8.8, 6.1))
+        gs = GridSpec(
+            2,
+            2,
+            figure=fig,
+            width_ratios=[1.05, 1.22],
+            left=0.07,
+            right=0.98,
+            bottom=0.09,
+            top=0.95,
+            wspace=0.33,
+            hspace=0.38,
+        )
+        if letter == "A":
+            panel_a_metrics(fig.add_subplot(gs[0, 0]), attack, ["auroc", "attack_accuracy"])
+        elif letter == "B":
+            draw_b(fig.add_subplot(gs[0, 1]), recon)
+        else:
+            draw_c(fig.add_subplot(gs[1, 0]), dp)
+        fig.savefig(OUTPUT / f"Figure5{letter}_{name}.svg", bbox_inches="tight")
+        plt.close(fig)
 
 
 if __name__ == "__main__":

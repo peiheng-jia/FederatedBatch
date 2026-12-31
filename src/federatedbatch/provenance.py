@@ -92,12 +92,13 @@ def _tree_sha256(path: Path) -> str:
     """Hash a source tree by relative paths and individual file hashes."""
 
     digest = hashlib.sha256()
+    # Path order depends on the OS. Use case-sensitive, slash-separated names.
     files = sorted(
-        candidate
-        for candidate in path.rglob("*")
-        if candidate.is_file()
-        and "__pycache__" not in candidate.parts
-        and candidate.suffix not in {".pyc", ".pyo"}
+        (candidate for candidate in path.rglob("*")
+         if candidate.is_file()
+         and "__pycache__" not in candidate.parts
+         and candidate.suffix not in {".pyc", ".pyo"}),
+        key=lambda item: item.relative_to(path).as_posix(),
     )
     for candidate in files:
         relative = candidate.relative_to(path).as_posix()

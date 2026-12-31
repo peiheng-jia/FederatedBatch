@@ -776,8 +776,7 @@ def build_report(
 
 ## Scope and provenance
 
-No model was trained and Figures 1, 2, and 5 were not modified. This audit uses
-the finalized seven-seed `Joint-C50`, `C={C}`, `sigma=2`, 102-remote-cell
+This evaluation uses the seven-seed `Joint-C50`, `C={C}`, `sigma=2`, 102-remote-cell
 RoundOnce runs. Saved schedule QC confirms 1,734 unique cells per source over
 rounds 4--20 and maximum remote participation one. The exact analytic Gaussian
 accounting remains epsilon approximately 1.993 at delta=1e-5 for the remote A/B

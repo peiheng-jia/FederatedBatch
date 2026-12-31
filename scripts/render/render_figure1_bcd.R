@@ -288,7 +288,8 @@ combined_bcd <- plot_grid(
   rel_heights = c(3.6, 2.8, 2.8)
 )
 
-for (stem in c("Figure1_BCD_final", "Figure1_final")) {
+{
+  stem <- "Figure1_BCD_final"
   ggsave(
     file.path(output_dir, paste0(stem, ".png")),
     combined_bcd,
@@ -365,50 +366,3 @@ write.csv(
   file.path(output_dir, "figure1_final_caption_data.csv"),
   row.names = FALSE
 )
-
-fb <- summary %>% filter(.data$Method == "FederatedBatch")
-metric_value <- function(metric_name, column) {
-  as.numeric(fb[as.character(fb$Metric) == metric_name, column])
-}
-
-report <- c(
-  "# Figure 1 canonical-seven finalization",
-  "",
-  "Status: Figure 1B-D COMPLETE. Figure 1A is intentionally omitted for manual preparation.",
-  "",
-  "## Panel B",
-  "",
-  "- Clustering Performance: ARI, NMI.",
-  "- Batch Mixing: Raw ASW (Batch), iLISI.",
-  "- Biological Structure Preservation: ASW (Cell Type), Graph Connectivity.",
-  "- Stochastic-method error bars are mean +/- SD across seeds 218, 394, 542, 639, 788, 814, and 880.",
-  "- PCA is deterministic (n=1) and has no error bar.",
-  "- The raw ASW(batch) panel retains a zero reference line and is not labeled as a larger-is-better metric.",
-  "- The only manuscript-facing name for the final method is FederatedBatch.",
-  "",
-  "## Panels C-D",
-  "",
-  "- Representative training seed: 218.",
-  "- UMAP parameters: n_neighbors=15, min_dist=0.1, Euclidean metric, random_state=42.",
-  "- Panels C and D are rendered from exactly the same saved coordinate columns for each method.",
-  "- FederatedBatch uses the completed canonical-seven seed-218 embedding.",
-  "",
-  "## Caption-support values",
-  "",
-  sprintf("- ARI: %.3f +/- %.3f.", metric_value("ARI", "Mean"), metric_value("ARI", "SD")),
-  sprintf("- NMI: %.3f +/- %.3f.", metric_value("NMI", "Mean"), metric_value("NMI", "SD")),
-  sprintf("- Raw ASW(batch): %.4f +/- %.4f.", metric_value("ASW_batch", "Mean"), metric_value("ASW_batch", "SD")),
-  sprintf("- ASW(cell type): %.4f +/- %.4f.", metric_value("ASW_cell", "Mean"), metric_value("ASW_cell", "SD")),
-  sprintf("- Graph connectivity: %.4f +/- %.4f.", metric_value("Graph_connectivity", "Mean"), metric_value("Graph_connectivity", "SD")),
-  sprintf("- iLISI: %.4f +/- %.4f.", metric_value("iLISI", "Mean"), metric_value("iLISI", "SD")),
-  "- Graph connectivity versus centralized CONCORD: numerically lower but not significant after Holm correction (paired t-test).",
-  "- Graph connectivity versus Harmony: significantly higher after Holm correction (paired t-test).",
-  "- No claim of global superiority over Harmony or centralized CONCORD is supported.",
-  "",
-  "## Files",
-  "",
-  "`Figure1_final.*` and `Figure1_BCD_final.*` are identical B-D assemblies that intentionally leave Panel A for manual composition. Historical Figure 1 files were not overwritten."
-)
-writeLines(report, file.path(output_dir, "FIGURE1_FINALIZATION_REPORT.md"))
-
-cat(sprintf("Figure 1B-D finalization complete: %s\n", output_dir))

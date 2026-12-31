@@ -6,6 +6,22 @@ repository contains the implementation, baseline adapters, experiment scripts,
 and saved tables/plotting inputs for the FederatedBatch manuscript.
 The output is a latent embedding, not a corrected gene-expression matrix.
 
+## Figure 5 and Supplementary Tables S6–S7
+
+[View Figure 5](figures/final/figure5/Figure5.pdf) · [Reproduction instructions](analysis/figure5/README.md) · [Analysis methods](analysis/figure5/METHODS.md)
+
+For a quick offline check of the six panels and both tables, run the following
+from the repository root with Python 3.12. This step needs no additional
+packages, model checkpoints or data downloads.
+
+```bash
+python analysis/figure5/verify.py --repo .
+```
+
+The Lung evaluation uses frozen Figure 3 representations. Full recomputation
+requires the documented inputs and a separate Python 3.12 environment.
+The original training environment remains on Python 3.10.
+
 ## Installation
 
 Run commands from the repository root. The native environment specifies
@@ -102,7 +118,7 @@ The direct experiment, summary and plotting commands for Figures 1-5 are in
 [paper reproduction commands](docs/reproduction.md).
 The [experiment entry-point guide](experiments/README.md) lists the final
 commands; shared helpers live in `src/federatedbatch/experiment_support/`
-and plotting scripts in `scripts/render/`. No workflow dispatcher is required. Full paper runs use seeds `218, 394, 542, 639, 788, 814, 880` and
+and plotting scripts in `scripts/render/` and `analysis/figure5/`. Full paper runs use seeds `218, 394, 542, 639, 788, 814, 880` and
 can be expensive. New outputs go under `results/reproduction/`.
 
 For example, redraw Figure 3 from the saved metrics and UMAP coordinates:
@@ -112,8 +128,7 @@ python scripts/render/render_figure3_publication.py --input results/final_summar
 ```
 
 Saved-result redraws do not rerun experiments. Figure 3 PCA statistics retain
-seven seed-specific evaluations. Figure 4 uses the preprocessing-fixed results
-and has A/B/C only; Figure 1A and Figure 4A are author-managed schematic panels.
+seven seed-specific evaluations. The authors drew the schematics in Figures 1A and 4A separately.
 
 ## Reproducibility Notes
 
@@ -123,18 +138,19 @@ experiments. Full benchmark reproduction requires the corresponding datasets
 and computational environments. Detailed instructions are provided in the
 [Reproducibility Guide](docs/reproduction.md).
 
-Differential privacy is applied to the cross-client A/B statistics release,
-while secure computation is evaluated using a local three-party ABY3 proof
-of concept.
+The privacy accounting covers one cell contribution to a single cross-client
+A/B release with all other inputs fixed. It does not cover model updates,
+the full training process or a donor's entire sample. The donor analysis is
+empirical. Secure computation is evaluated in a local three-party ABY3
+proof of concept.
 
 ## Citation
 
 Use [CITATION.cff](CITATION.cff) for the software authors and manuscript title.
 Please also cite CONCORD and, when using its baseline, FedscGen; source links
 and the FedscGen publication DOI are in [third-party notices](THIRD_PARTY_LICENSES.md).
-The archived [v0.3.0 release](https://github.com/peiheng-jia/FederatedBatch/releases/tag/v0.3.0)
-is available on Zenodo: [10.5281/zenodo.23694614](https://doi.org/10.5281/zenodo.23694614)
-(published 27 October 2026).
+The [v0.3.0 archive](https://doi.org/10.5281/zenodo.23694614) predates
+the Lung donor analysis and Tables S6–S7.
 
 ## License
 

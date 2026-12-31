@@ -946,85 +946,6 @@ def render_figures(fig3_summary: pd.DataFrame, fig4_frame: pd.DataFrame, fig4_ov
     plt.close(fig)
 
 
-def write_reports(fig3: pd.DataFrame, fig3_summary: pd.DataFrame, fig3_tests: pd.DataFrame, fig4: pd.DataFrame, fig4_overall: pd.DataFrame, fig4_tests: pd.DataFrame) -> None:
-    fig3_fb = fig3_summary[fig3_summary.method == "FederatedBatch"]
-    fig3_fedscgen = fig3_tests[fig3_tests.comparator == "FedscGen"]
-    fig3_text = f"""# Final Figure 3 canonical-seven report
-
-All stochastic methods use training seeds `{', '.join(map(str, SEEDS))}`. PCA,
-Harmony, centralized CONCORD, official FedscGen, and final private
-FederatedBatch use the same 2,000-HVG preprocessing and seed-matched whole-batch
-three-client partitions. FederatedBatch is the locked RoundOnce Joint-C50,
-sigma=2 protocol with 102 unique remote cells per source in rounds 4--20.
-Every saved schedule has maximum remote participation one and zero reuse.
-
-`per_seed_per_dataset_metrics.csv` is the authoritative raw table. ARI/NMI use
-the original Figure 3 Leiden setting with the training seed as Leiden seed.
-ASW values are raw silhouettes; graph connectivity and iLISI use the submitted
-legacy definitions, including full-pairwise Gaussian iLISI. Paired tests use
-the seven seed identifiers and never mix the former 42--46 block.
-
-## Reviewer-facing summary
-
-Across Pancreas, Immune, and Lung, the locked private FederatedBatch result is
-reported without assuming superiority. Dataset-specific mean, SD, and 95% CI
-are in `summary_statistics.csv`; direct seed-matched comparisons against
-official FedscGen are in `paired_statistics.csv`. The comparison therefore
-addresses cross-tissue generalization and the FedscGen baseline under identical
-preprocessing, partitions, and canonical training seeds.
-
-## Results-ready numeric extract
-
-```text
-{fig3_fb.to_string(index=False)}
-```
-
-## FederatedBatch versus FedscGen
-
-```text
-{fig3_fedscgen.to_string(index=False)}
-```
-"""
-    (FIG3 / "FIGURE3_CANONICAL7_REPORT.md").write_text(fig3_text, encoding="utf-8")
-
-    deploy = fig4[["method", "held_out_participates_in_training", "held_out_participates_in_correction", "additional_communication_rounds", "deployment_mode"]].drop_duplicates()
-    fig4_text = f"""# Final Figure 4 canonical-seven report
-
-Nine Pancreas leave-one-batch-out scenarios were evaluated for each canonical
-training seed. The held-out batch is absent from every model-training run.
-Final FederatedBatch and FedscGen zero-shot use direct encoder inference with
-zero additional communication rounds. FedscGen two-stage is kept as a distinct,
-label-informed correction deployment and uses two additional rounds; it is not
-pooled with the zero-shot condition.
-
-Inferential comparisons first average the nine held-out batches within each
-training seed, so n=7 remains the independent replicate count. Raw per-scenario
-values are in `per_seed_per_heldout_metrics.csv`, and the performance/deployment
-trade-off is explicit in `deployment_communication_cost.csv`.
-
-## Deployment conditions
-
-```text
-{deploy.to_string(index=False)}
-```
-
-## Overall metrics
-
-```text
-{fig4_overall.to_string(index=False)}
-```
-
-## Reviewer-facing summary
-
-The final table reports true zero-shot FederatedBatch separately from
-FedscGen's zero-shot encoder and optional two-stage correction. This makes both
-predictive performance and post-training communication cost visible and avoids
-interpreting label-informed correction as the same deployment condition as
-zero-shot inference.
-"""
-    (FIG4 / "FIGURE4_CANONICAL7_REPORT.md").write_text(fig4_text, encoding="utf-8")
-
-
 def finalize(selected_figures: tuple[str, ...] = ("3", "4")) -> None:
     legacy = load_legacy()
     completed = []
@@ -1060,8 +981,6 @@ def finalize(selected_figures: tuple[str, ...] = ("3", "4")) -> None:
         atomic_csv(deployment, FIG4 / "deployment_communication_cost.csv")
         completed.append((FIG4, "Figure 4", fig4))
 
-    # Publication renderers are separate registered stages. Do not call the
-    # historical render_figures/write_reports helpers or generate obsolete panels.
     for output, figure, rows in completed:
         atomic_json(
             {
@@ -1070,9 +989,6 @@ def finalize(selected_figures: tuple[str, ...] = ("3", "4")) -> None:
                 "canonical_training_seeds": list(SEEDS),
                 "row_count": int(len(rows)),
                 "completed_at_unix": time.time(),
-                "old_results_overwritten": False,
-                "manuscript_modified": False,
-                "other_figures_modified": False,
             },
             output / "completion.json",
         )
@@ -1152,7 +1068,6 @@ def preflight(selected_figures: tuple[str, ...] = ("3", "4")) -> None:
                 "fedscgen_config": str(FEDSCGEN_CONFIG),
                 "data_directory": str(DATA_DIR),
                 "output_is_independent": True,
-                "old_results_overwritten": False,
             },
             output / "preflight.json",
         )

@@ -1,0 +1,5 @@
+# Full Lung evaluation, tested with CPython 3.12.14
+numpy==2.3.5
+h5py==3.16.0
+# Optional PNG export: resvg-py==0.5.0 and Pillow==13.0.0
+# Optional PDF assembly: reportlab==4.4.9 with Arial and Arial Bold

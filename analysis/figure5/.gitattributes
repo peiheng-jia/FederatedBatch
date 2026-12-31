@@ -1,0 +1,10 @@
+# Keep the archived bytes stable on Windows and Unix checkouts.
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.svg text eol=lf
+*.csv -text
+*.json -text
+SHA256SUMS text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf

@@ -14,6 +14,11 @@ environments and inputs are documented in the
 | 5 | `final_private_ab_attack_validation.py` | Attacks on unnoised and protected A/B releases |
 | 5 | `final_expression_reconstruction_attack.py` | Matched expression reconstruction analysis |
 | 5 | `secure_AB_spu_poc.py` | Local three-party secure A/B computation benchmark |
+| 5D, S6 | [pancreas.py](../analysis/figure5/pancreas.py) | Paired runtimes and distinct-cell sensitivity |
+| 5E–F, S7 | [lung.py](../analysis/figure5/lung.py) | Donor-held-out evaluation of frozen representations |
+
+The [Figure 5 guide](../analysis/figure5/README.md) covers verification, the
+separate analysis environment and six-panel assembly.
 
 Shared partition, schedule, evaluation and statistics functions are internal
 modules under `src/federatedbatch/experiment_support/`; they are not standalone

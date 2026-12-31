@@ -7,9 +7,9 @@ excluded from Git. These are upstream analysis inputs, not sequencing reads.
 
 | Dataset | Required path | Cells / batches / cell types | Used by |
 |---|---|---|---|
-| Pancreas | `data/pancreas.h5ad` | 16382 / 9 / 14 | Figures 1-5 |
+| Pancreas | `data/pancreas.h5ad` | 16382 / 9 / 14 | Figures 1–4 and 5A–D, Table S6 |
 | Immune | `data/Immune_ALL_human.h5ad` | 33506 / 10 / 16 | Figure 3 |
-| Lung | `data/Lung_atlas_public.h5ad` | 32472 / 16 / 17 | Figure 3 |
+| Lung | `data/Lung_atlas_public.h5ad` | 32472 / 16 / 17 | Figures 3 and 5E–F, Table S7 |
 
 ## Download and verify
 

@@ -80,7 +80,7 @@ QUEUE_FEATURES = (
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description='Empirically audit representation-level privacy leakage for revised Figure 5.')
+    parser = argparse.ArgumentParser(description='Evaluate representation-level privacy leakage for Figure 5.')
     parser.add_argument("--config", default="configs/figure5.yaml")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--preflight-only", action="store_true")
@@ -1732,7 +1732,7 @@ def aggregate_results(
         f"This report contains all {len(completed_seeds)} predefined victim seeds: {', '.join(map(str, completed_seeds))}.",
         "No model was retrained during report generation. All values below are computed from the locked per-seed outputs and are summarized across victim seeds, not cells, genes, Leiden states, or attack calibration rows.",
         "",
-        "## Locked protocol",
+        "## Protocol",
         "",
         "Pancreas (16,382 cells), 2,000 Seurat-v3 HVGs, five clients, the Figure 2 moderate label-skew partition, and the archived FreshQueue implementation/configuration were used. Each seed used an 80% victim-training, 10% auxiliary, and 10% nonmember split within the exact Figure 2 partition. The final-round queue snapshot contained 640 uploaded embeddings per seed.",
         "",
@@ -1776,8 +1776,7 @@ def aggregate_results(
 5. Members directly uploaded in the current queue are reported separately from nontrivial membership inference.
 6. The cumulative transcript is a stronger adversarial view and is not mixed with the current-snapshot analysis.
 7. FreshQueue freshness does not cryptographically force a semi-honest server to forget previously observed messages.
-8. No result should be converted into an arbitrary binary private/not-private claim.
-9. The appropriate manuscript wording must reflect the observed leakage without claiming DP or cryptographic protection.
+8. These empirical attacks measure leakage under the stated assumptions. They provide no formal privacy guarantee.
 """
     atomic_text(interpretation, directories["reports"] / "privacy_interpretation_notes.md")
 

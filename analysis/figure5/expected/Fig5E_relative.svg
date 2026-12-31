@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="88mm" height="66.2mm" viewBox="0 0 880 662" role="img" aria-labelledby="title desc">
+<title id="title">Reconstruction relative to the mean expression of the other donors</title>
+<desc id="desc">For each of 16 Lung donors the baseline Pearson correlation is subtracted from the correlation of the decoder. Colored dots show seven-seed averages. Short horizontal bars show means across donors. Positive values indicate better reconstruction than the baseline.</desc>
+<rect x="0" y="0" width="880" height="662" fill="white" stroke="none" stroke-width="0"/>
+<g id="axes">
+<polyline points="121,52 121,563 850,563" fill="none" stroke="#151515" stroke-width="2.9" stroke-linecap="square"/>
+<line x1="112" y1="529.6739" x2="121" y2="529.6739" stroke="#151515" stroke-width="2.8"/>
+<text x="105" y="538.6739" font-family="Arial, Helvetica, sans-serif" font-size="26.5" text-anchor="end" fill="#131313" font-weight="400">−0.4</text>
+<line x1="112" y1="418.587" x2="121" y2="418.587" stroke="#151515" stroke-width="2.8"/>
+<text x="105" y="427.587" font-family="Arial, Helvetica, sans-serif" font-size="26.5" text-anchor="end" fill="#131313" font-weight="400">−0.2</text>
+<line x1="112" y1="307.5" x2="121" y2="307.5" stroke="#151515" stroke-width="2.8"/>
+<text x="105" y="316.5" font-family="Arial, Helvetica, sans-serif" font-size="26.5" text-anchor="end" fill="#131313" font-weight="400">0.0</text>
+<line x1="112" y1="196.413" x2="121" y2="196.413" stroke="#151515" stroke-width="2.8"/>
+<text x="105" y="205.413" font-family="Arial, Helvetica, sans-serif" font-size="26.5" text-anchor="end" fill="#131313" font-weight="400">0.2</text>
+<line x1="112" y1="85.3261" x2="121" y2="85.3261" stroke="#151515" stroke-width="2.8"/>
+<text x="105" y="94.3261" font-family="Arial, Helvetica, sans-serif" font-size="26.5" text-anchor="end" fill="#131313" font-weight="400">0.4</text>
+<text x="37" y="307.5" font-family="Arial, Helvetica, sans-serif" font-size="29.5" text-anchor="middle" fill="#131313" font-weight="400" transform="rotate(-90,37,307.5)">Pearson r − baseline r</text>
+</g>
+<line x1="122" y1="307.5" x2="850" y2="307.5" stroke="#787D80" stroke-width="2.2" stroke-dasharray="9 7"/>
+<text x="485.5" y="294.5" font-family="Arial, Helvetica, sans-serif" font-size="23.7" text-anchor="middle" fill="#62686B" font-weight="400">Other-donor mean</text>
+<circle cx="266" cy="34" r="9.1" fill="#467E82" stroke="#30686D" stroke-width="1"/>
+<text x="288" y="43" font-family="Arial, Helvetica, sans-serif" font-size="26.5" text-anchor="start" fill="#131313" font-weight="400">A/B (σ = 0)</text>
+<circle cx="518" cy="34" r="9.1" fill="#D55445" stroke="#BA443A" stroke-width="1"/>
+<text x="540" y="43" font-family="Arial, Helvetica, sans-serif" font-size="26.5" text-anchor="start" fill="#131313" font-weight="400">A/B (σ = 2)</text>
+<line x1="303.5" y1="563" x2="303.5" y2="572" stroke="#151515" stroke-width="2.8"/>
+<text x="303.5" y="611" font-family="Arial, Helvetica, sans-serif" font-size="28" text-anchor="middle" fill="#131313" font-weight="400">Single-cell profiles</text>
+<g id="cell_r0">
+<circle cx="230.2743" cy="254.3083" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="239.9515" cy="238.5411" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="225.8565" cy="226.5586" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="252.617" cy="225.0565" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="209.4706" cy="217.9705" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="268.7855" cy="216.066" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="231.8541" cy="209.0578" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="218.527" cy="196.2266" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="242.5569" cy="193.9681" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="200.2484" cy="193.3728" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="257.9528" cy="183.7106" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="230.2743" cy="149.468" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="246.9809" cy="141.5219" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="216.3565" cy="137.2801" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="198.2145" cy="133.6582" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="230.2743" cy="103.548" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<line x1="183.5" y1="188.7696" x2="283.5" y2="188.7696" stroke="#FFFFFF" stroke-width="4.75"/>
+<line x1="183.5" y1="188.7696" x2="283.5" y2="188.7696" stroke="#202223" stroke-width="3.2"/>
+</g>
+<g id="cell_r2">
+<circle cx="373.3902" cy="463.3741" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="388.0276" cy="452.0605" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="371.6535" cy="443.4501" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="353.1543" cy="443.2748" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="401.6741" cy="439.5696" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="377.2813" cy="425.8269" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="359.7512" cy="419.9156" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="392.1562" cy="414.8275" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="344.9876" cy="408.7672" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="373.3902" cy="397.6853" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="373.3902" cy="357.6015" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="373.3902" cy="337.3791" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="389.6251" cy="328.5089" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="359.041" cy="325.7022" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="341.1666" cy="320.9319" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="405.8334" cy="319.5904" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<line x1="323.5" y1="393.6541" x2="423.5" y2="393.6541" stroke="#FFFFFF" stroke-width="4.75"/>
+<line x1="323.5" y1="393.6541" x2="423.5" y2="393.6541" stroke="#202223" stroke-width="3.2"/>
+</g>
+<line x1="667.5" y1="563" x2="667.5" y2="572" stroke="#151515" stroke-width="2.8"/>
+<text x="667.5" y="611" font-family="Arial, Helvetica, sans-serif" font-size="28" text-anchor="middle" fill="#131313" font-weight="400">Donor mean profiles</text>
+<g id="donor_mean_r0">
+<circle cx="606.4603" cy="261.8218" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="623.8307" cy="255.4562" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="589.439" cy="254.5743" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="639.3872" cy="245.4439" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="573.9789" cy="244.4138" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="555.4937" cy="243.676" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="606.4603" cy="236.303" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="624.3149" cy="231.459" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="606.4603" cy="216.2624" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="588.1018" cy="213.979" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="622.8647" cy="207.7098" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="606.4603" cy="164.1986" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="624.9331" cy="163.1951" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="589.4889" cy="156.835" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="639.5063" cy="151.7991" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<circle cx="606.4603" cy="114.6699" r="8.15" fill="#467E82" stroke="white" stroke-width="1.05"/>
+<line x1="547.5" y1="210.1123" x2="647.5" y2="210.1123" stroke="#FFFFFF" stroke-width="4.75"/>
+<line x1="547.5" y1="210.1123" x2="647.5" y2="210.1123" stroke="#202223" stroke-width="3.2"/>
+</g>
+<g id="donor_mean_r2">
+<circle cx="737.5038" cy="502.3094" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="739.4005" cy="483.9069" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="721.6238" cy="478.7843" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="757.1484" cy="478.6855" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="703.8622" cy="473.61" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="771.1378" cy="466.5799" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="737.5038" cy="449.7934" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="737.5038" cy="417.9579" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="755.9348" cy="416.3618" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="737.5038" cy="391.2487" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="737.5038" cy="311.0836" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="737.5038" cy="287.3412" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="749.1619" cy="272.9766" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="731.8543" cy="266.4423" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="713.722" cy="262.7721" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<circle cx="761.0049" cy="258.7642" r="8.15" fill="#D55445" stroke="white" stroke-width="1.05"/>
+<line x1="687.5" y1="388.6636" x2="787.5" y2="388.6636" stroke="#FFFFFF" stroke-width="4.75"/>
+<line x1="687.5" y1="388.6636" x2="787.5" y2="388.6636" stroke="#202223" stroke-width="3.2"/>
+</g>
+</svg>

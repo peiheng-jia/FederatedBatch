@@ -1,17 +1,15 @@
 {
-  "dataset": "/mnt/h/code/FedCONCORD/FederatedBatch-Reproducibility/data/pancreas.h5ad",
+  "dataset": "data/pancreas.h5ad",
   "dataset_sha256": "97e6dfd65553e4d10aa3ef5d904362970a75c677c31d70fabc9234191a09db8c",
-  "features": "/mnt/h/code/FedCONCORD/FederatedBatch-FreshQueueDoseResponse/results/figure2_unified_7seed_original_environment_20260923/features.txt",
+  "features": "results/figure2_unified_7seed_original_environment_20260923/features.txt",
   "features_sha256": "ff729379f06798ee96d232f3ff9d2263c56741abd78614b263440fe0f01458f2",
-  "figure1_3_4_5_modified": false,
-  "final_dp_source": "/mnt/h/code/FedCONCORD/FederatedBatch-FreshQueueDoseResponse/results/round_once_jointDP_multiseed_102",
-  "manuscript_modified": false,
+  "final_dp_source": "results/round_once_jointDP_multiseed_102",
   "methods": [
     "NoQueue",
     "Remote A/B (sigma=0)",
     "FederatedBatch"
   ],
-  "noqueue_source": "/mnt/h/code/FedCONCORD/FederatedBatch-FreshQueueDoseResponse/results/figure2_unified_7seed_original_environment_20260923",
+  "noqueue_source": "results/figure2_unified_7seed_original_environment_20260923",
   "old_vanilla_freshqueue_excluded_from_final_comparison": true,
   "only_trained_method": "Remote A/B (sigma=0)",
   "reference_protocol": {
@@ -47,7 +45,7 @@
     "NoQueue",
     "FederatedBatch"
   ],
-  "scope": "Figure 2 reviewer-facing canonical-seven finalization",
+  "scope": "Figure 2 ablation across seven paired training seeds",
   "seeds": [
     218,
     394,

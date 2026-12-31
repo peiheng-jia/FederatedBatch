@@ -22,9 +22,7 @@ The authoritative implementation is the checksummed vendored snapshot under
 the GitHub blobs for that revision; the only Python differences are the two
 files covered exactly by `baselines/fedscgen/patches/single_machine.patch`.
 The source manifest records upstream blob identifiers and vendored SHA-256
-values. A byte-identical duplicate Python tree remains locally under
-`third_party/FedscGen/` for audit history but is excluded from the public Git
-inventory.
+values.
 
 FedscGen is distributed primarily under Apache-2.0 (`upstream/LICENSE`) with
 `scgen_utils.py` subject to BSD-3-Clause; the upstream component license is

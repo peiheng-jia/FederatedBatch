@@ -1,0 +1,23 @@
+{
+  "n_seeds": 7,
+  "n_donors": 16,
+  "donor_seed_folds": 112,
+  "n_test_cell_seed_pairs": 6426,
+  "n_distinct_test_cells": 5883,
+  "n_source_releases_assayed": 63,
+  "schedule_cells_per_donor_seed_all_17_rounds_min_median_max": [
+    61.0,
+    325.0,
+    731.0
+  ],
+  "all_rounds_participation_histogram": {
+    "17": 111,
+    "16": 1
+  },
+  "gradient_check_max_abs_error": 1.0716057374793309e-08,
+  "python": "3.12.14",
+  "numpy": "2.3.5",
+  "h5py": "3.16.0",
+  "archive_sha256": "33526c59101d84a119e382353ade4aa5bd4a25b468e17a07122c5a485c7e0505",
+  "lung_sha256": "623f84435efdce9af31fc2be393ae7d2dfcf427414567b2fd994ea7422f5feeb"
+}

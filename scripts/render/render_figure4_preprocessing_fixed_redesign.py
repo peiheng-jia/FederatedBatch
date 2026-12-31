@@ -192,7 +192,7 @@ def preview():
 
 def main():
     global SRC, OUT
-    parser = argparse.ArgumentParser(description='Render the Figure 4 B/C panels in the approved historical style.')
+    parser = argparse.ArgumentParser(description='Render held-out batch performance and heatmaps for Figure 4B and C.')
     parser.add_argument("--input", type=Path, default=SRC)
     parser.add_argument("--output", type=Path, default=OUT)
     args = parser.parse_args()
@@ -202,13 +202,6 @@ def main():
     panel_b()
     panel_c()
     preview()
-    (OUT / "FIGURE4_FIXED_REDESIGN_REPORT.md").write_text(
-        "# Figure 4 corrected-data redesign\n\n"
-        "Panel A remains author-managed. Panels B and C reproduce the previously approved Figure 4 visual style: grouped horizontal bars for held-out performance and annotated ARI/NMI heatmaps across held-out batches.\n\n"
-        "The plotting inputs are the checkpoint-only preprocessing-fixed results in `results/figure4_preprocessing_fixed/`. No model was retrained and no metric was recomputed by this renderer.\n\n"
-        "Outputs are vector PDF/SVG plus 600-dpi PNG previews.\n",
-        encoding="utf-8",
-    )
 
 
 if __name__ == "__main__":

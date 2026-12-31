@@ -1,0 +1,16 @@
+/build/
+/data/
+/results/
+__pycache__/
+*.py[cod]
+.venv/
+*.h5ad
+*.npy
+*.npz
+*.pt
+*.pth
+*.zip
+*.pkl
+*.h5
+*.log
+.DS_Store

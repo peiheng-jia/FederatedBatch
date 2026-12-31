@@ -482,80 +482,6 @@ def render(after: pd.DataFrame, summary: pd.DataFrame) -> None:
     plt.close(fig)
 
 
-def write_report(preflight_payload: dict, old: pd.DataFrame, after: pd.DataFrame,
-                 summary: pd.DataFrame, tests: pd.DataFrame) -> None:
-    before_means = seed_means(old)
-    after_means = seed_means(after)
-    lines = [
-        "# Figure 4 preprocessing fix report",
-        "",
-        "## Scope and status",
-        "",
-        "**Status: PASS.** Only FedscGen held-out inference preprocessing was changed. No model was retrained, no checkpoint was modified, and the original Figure 4 directory was not overwritten.",
-        "",
-        "The corrected order is: full-gene `normalize_total(target_sum=10000)` -> `log1p` -> subset to the 2,000 HVGs selected from the corresponding training split. Figure 3 and all non-FedscGen Figure 4 results remain unchanged.",
-        "",
-        "## Preflight",
-        "",
-        f"Seed `{preflight_payload['training_seed']}`, held-out batch `{preflight_payload['held_out_batch']}` passed cell-order, gene-order, and input-matrix checks. The maximum absolute difference versus the native expected matrix was `{preflight_payload['matrix_max_abs_difference']:.3g}`.",
-        "",
-        f"The saved checkpoint `{preflight_payload['checkpoint_path']}` loaded successfully; both without-correction inference and the official correction workflow completed. Training called: `{preflight_payload['training_called']}`.",
-        "",
-        "## Updated results",
-        "",
-        "Means and SDs use the manuscript aggregation: average nine held-out batches within each seed, then summarize across seven seeds.",
-        "",
-        "| Method | Metric | Before mean +/- SD | After mean +/- SD | Change |",
-        "|---|---|---:|---:|---:|",
-    ]
-    for method in METHODS:
-        for metric in METRICS:
-            b = before_means[before_means.method == method][metric].to_numpy(float)
-            a = after_means[after_means.method == method][metric].to_numpy(float)
-            lines.append(f"| {method} | {metric} | {b.mean():.6f} +/- {b.std(ddof=1):.6f} | {a.mean():.6f} +/- {a.std(ddof=1):.6f} | {(a.mean()-b.mean()):+.6f} |")
-    lines.extend([
-        "",
-        "## Updated paired tests",
-        "",
-        "Differences are FederatedBatch minus comparator. Confidence intervals are unadjusted t-based 95% intervals; paired t-test p values are Holm-adjusted jointly across 12 tests (three comparators x four metrics).",
-        "",
-        "| Comparator | Metric | Mean difference | 95% CI | Raw p | Holm p | Positive seeds |",
-        "|---|---|---:|---:|---:|---:|---:|",
-    ])
-    for _, row in tests.iterrows():
-        lines.append(
-            f"| {row['comparator']} | {row['metric']} | {row['mean_paired_difference']:+.6f} | "
-            f"[{row['ci95_low_unadjusted']:+.6f}, {row['ci95_high_unadjusted']:+.6f}] | "
-            f"{row['paired_t_raw_p']:.6g} | {row['paired_t_holm_p']:.6g} | {int(row['positive_seed_count'])}/7 |"
-        )
-    lines.extend([
-        "",
-        "## Provenance",
-        "",
-        f"- Original results: `{OLD}`",
-        f"- Corrected results: `{OUT}`",
-        "- Checkpoints: `results/final_figure4_canonical7/training/fedscgen/seed_<seed>/<held-out>/trained_model/model_params.pt`",
-        "- Evaluation: the existing Figure 4 Leiden configuration and legacy induced-subgraph graph-connectivity implementation.",
-        "- The two FedscGen correction communication phases and all model/training hyperparameters were unchanged.",
-        "",
-        "## 中文结论",
-        "",
-    ])
-    for method in ["FedscGen (without correction)", "FedscGen (correction workflow)"]:
-        b = before_means[before_means.method == method]
-        a = after_means[after_means.method == method]
-        ari_change = float(a.ARI.mean() - b.ARI.mean())
-        nmi_change = float(a.NMI.mean() - b.NMI.mean())
-        lines.append(f"- {method}：ARI 变化 `{ari_change:+.6f}`，NMI 变化 `{nmi_change:+.6f}`。")
-    lines.extend([
-        "- 修复成功；63 个 seed x held-out 场景均使用旧 checkpoint 完成，无重新训练。",
-        "- 主要方法比较的方向未改变：FederatedBatch 的 ARI/NMI 仍高于两种 FedscGen 条件，且四项差异均在 12-test Holm 校正后显著。",
-        "- 但 correction workflow 的解释发生实质变化：修复后它不再降低 held-out ARI/NMI，而是相对旧错误结果分别提高 0.147517 和 0.152389。",
-        "- 需要同步修改 Results 4 中全部 FedscGen 数值，以及任何声称 correction workflow 降低 held-out 性能的表述；FederatedBatch 与 centralized CONCORD 的原数值不变。",
-    ])
-    (OUT / "FIGURE4_FIX_REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--preflight-only", action="store_true")
@@ -599,14 +525,13 @@ def main() -> None:
     atomic_csv(after, OUT / "figure4_fixed_per_seed_per_heldout_all_methods.csv")
     atomic_csv(summary, OUT / "figure4_fixed_summary.csv")
     render(after, summary)
-    write_report(preflight_payload, old, after, summary, tests)
     completion = {
         "status": "complete",
         "scenarios": 63,
         "fedscgen_rows": len(fixed),
         "training_called": False,
         "outputs": [
-            "FIGURE4_FIX_REPORT.md", "FIGURE4_BEFORE_AFTER.csv", "FIGURE4_PAIRED_TESTS.csv",
+            "FIGURE4_BEFORE_AFTER.csv", "FIGURE4_PAIRED_TESTS.csv",
             "Figure4_revised.pdf", "Figure4_revised.svg", "Figure4_revised.png",
         ],
     }

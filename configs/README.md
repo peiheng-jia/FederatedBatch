@@ -12,15 +12,6 @@ The Figure 3/4 driver uses both the shared configuration and the FedscGen
 configuration. Figure 5 requires the Figure 2 results and a separately prepared
 SecretFlow-SPU environment for the secure-computation step.
 
-## Legacy and alternative configurations
-
-Files under `legacy/` are not the default entry points:
-
-- `legacy/figure2_freshqueue_baseline.yaml`: retained only for the explicit
-  FreshQueue comparator used by the Figure 5 workflow.
-- `legacy/figure5_final_model_privacy.yaml`: an alternative configuration for
-  privacy analysis using the bundled final Figure 2 results; it is not used by
-  the documented canonical Figure 5 commands.
-
-For executable commands, follow
-[reproduction guide](../docs/reproduction.md).
+The explicit-embedding comparison in Figure 5 uses
+`legacy/figure2_freshqueue_baseline.yaml`. See the
+[reproduction guide](../docs/reproduction.md) for the full commands.

@@ -1,8 +1,7 @@
 # Reproducing the paper results
 
 Run from the repository root after [installation](../README.md#installation)
-and [data preparation](../data/README.md). Commands below call the existing
-scripts directly; no workflow dispatcher is required. Full runs use seeds
+and [data preparation](../data/README.md). Full runs use seeds
 218, 394, 542, 639, 788, 814 and 880 and may be computationally expensive.
 
 Use the `federatedbatch` environment unless noted otherwise. Training and
@@ -17,7 +16,7 @@ and should be run in Bash or WSL, not copied directly into PowerShell.
   as described in the [installation instructions](../README.md#installation).
 - **FedscGen (Figures 3–4):** use `environment/fedscgen.yml` and a CUDA-capable
   GPU with a working driver.
-- **Figure 1 rendering:** requires R with `ggplot2`, `dplyr` and `cowplot`.
+- **Figure 1 rendering:** install `environment/r_viz.yml` for R, ggplot2, dplyr and cowplot.
 - **Figure 5 secure computation:** requires a separately prepared compatible
   SecretFlow-SPU/JAX/XLA environment; a complete environment lock is not supplied.
 
@@ -119,6 +118,14 @@ The bundled reference tables use the final preprocessing-fixed analysis.
 
 ## Figure 5: privacy attacks, accounting and secure computation
 
+The [six-panel figure](../figures/final/figure5/Figure5.pdf) uses the original
+A–C panels, paired runtime measurements for D and a donor evaluation for E–F.
+The [Figure 5 guide](../analysis/figure5/README.md) covers D–F, PDF assembly and
+Tables S6–S7. Run `python analysis/figure5/verify.py --repo .` with Python 3.12 to
+check the bundled results without training or SPU.
+
+### Original Pancreas and secure-computation experiments
+
 Run Figure 2 first. Configuration: `configs/figure5.yaml`.
 `configs/legacy/figure2_freshqueue_baseline.yaml` is used **only** to reproduce the
 explicit-embedding attack comparator, not the final FederatedBatch method.
@@ -132,8 +139,8 @@ from final embeddings, fixed remote schedules and the recorded noise-seed
 mapping, because per-round anchors and A/B releases were not saved. This stage
 does not retrain the victim model.
 
-For the full Figure 5 workflow, use a Git clone so the source-version check can
-verify the repository revision.
+The source-version check uses the Git revision in a clone and the bundled
+`RELEASE_PROVENANCE.json` in a source archive.
 
 ```bash
 # Native environment: explicit comparator preparation/training and attacks.
@@ -154,11 +161,19 @@ python experiments/secure_AB_spu_poc.py --repetitions 3 --embedding "$f2/trainin
 # Return to the native environment for summary assembly and plotting.
 conda activate federatedbatch
 python scripts/summarize/assemble_figure5_plot_inputs.py --membership "$f5/release_attacks/membership_attack.csv" --reconstruction "$f5/expression_reconstruction/reconstruction_per_cell.csv" --accounting "$f5/privacy_accounting.csv" --runtime "$f5/spu/runtime_benchmark.csv" --correctness "$f5/spu/correctness.csv" --output "$f5/plot_inputs"
-python scripts/render/make_figure5_variants.py --input "$f5/plot_inputs" --output figures/reproduction/figure5
+# Render the three Pancreas and accounting panels from the resulting CSVs.
+python scripts/render/make_figure5.py --input "$f5/plot_inputs" --output figures/reproduction/figure5
 ```
 
 The ABY3 experiment is a local three-party PoC, not a WAN deployment benchmark.
-Formal DP protects only the remote A/B release channel, not end-to-end training.
+The cell-level budget characterizes one A/B release with other inputs fixed.
+It excludes training updates and does not establish donor-level DP.
+
+### Lung donor analysis and sensitivity tables
+
+The Lung evaluation reuses native Figure 3 outputs. Follow the [post-training instructions](../analysis/figure5/README.md#recompute-the-post-training-analyses)
+in a separate Python 3.12 environment. The [study design](../analysis/figure5/METHODS.md)
+describes the paired comparisons and the three noise draws.
 
 ## Quick redraw from bundled results (no training)
 
@@ -166,7 +181,13 @@ Formal DP protects only the remote A/B release channel, not end-to-end training.
 python scripts/render/render_figure2_result_only.py --input results/final_summaries/figure2 --output figures/redraw/figure2
 python scripts/render/render_figure3_publication.py --input results/final_summaries/figure3 --output figures/redraw/figure3
 python scripts/render/render_figure4_preprocessing_fixed_redesign.py --input results/final_summaries/figure4 --output figures/redraw/figure4
-python scripts/render/make_figure5_variants.py --input results/plot_inputs/figure5 --output figures/redraw/figure5
+# Switch to the Python 3.12 analysis environment for Figure 5 and S6–S7.
+python analysis/figure5/plot.py D
+python analysis/figure5/plot.py E
+python analysis/figure5/plot.py F
+python analysis/figure5/tables.py
+# Optional assembly from six reference SVGs with ReportLab and Arial.
+python analysis/figure5/assemble.py
 ```
 
 These commands regenerate figures from saved inputs; they do not rerun training

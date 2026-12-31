@@ -407,7 +407,7 @@ def write_final_report(rows: pd.DataFrame) -> None:
         "",
         "Status: COMPLETE when all three methods contain the seven canonical training seeds.",
         "",
-        "## Locked protocol",
+        "## Protocol",
         "",
         "- Training seeds: 218, 394, 542, 639, 788, 814, 880.",
         "- Dataset: Pancreas, 16,382 cells, six clients, fixed partition seed 20260918.",
@@ -430,7 +430,7 @@ def write_final_report(rows: pd.DataFrame) -> None:
     lines += ["", "## Paired tests", "", "Final FederatedBatch minus comparator; two-sided paired t-tests and exact Wilcoxon signed-rank sensitivity analyses are reported. Holm correction is applied separately within each 12-test family.", "", "| Comparator | Metric | Mean delta | 95% CI | t(6) | t raw p | t Holm p | Wilcoxon raw p | Wilcoxon Holm p |", "|---|---|---:|---|---:|---:|---:|---:|---:|"]
     for record in tests.itertuples():
         lines.append(f"| {record.comparator} | {record.metric} | {record.mean_paired_difference:.8g} | [{record.ci95_low:.8g}, {record.ci95_high:.8g}] | {record.t_statistic:.8g} | {record.paired_t_raw_p:.8g} | {record.paired_t_holm_p:.8g} | {record.wilcoxon_raw_p:.8g} | {record.wilcoxon_holm_p:.8g} |")
-    lines += ["", "## Figure readiness", "", "The rerun is ready for Figure 1 layout work only if this report has status COMPLETE, all three method blocks contain all seven seeds, all training_stable values are true, and the representative UMAP files exist. Historical Figure 1 outputs remain untouched.", "", "Outputs: `per_seed_metrics.csv`, `metric_summary.csv`, `paired_tests.csv`, `figure1B_source_values_canonical7.csv`, `figure1_umap_coordinates_final.csv`, `figure1C_final.png`, `figure1D_final.png`.", ""]
+    lines += ["", "## Quality checks", "", "Each stochastic method requires seven stable training runs and a representative UMAP embedding.", ""]
     (OUT / "FIGURE1_CANONICAL7_REPORT.md").write_text("\n".join(lines), encoding="utf-8")
 
 
