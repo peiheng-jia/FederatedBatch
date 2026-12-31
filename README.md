@@ -1,159 +1,82 @@
 # FederatedBatch
 
-FederatedBatch learns a shared single-cell representation using local
-CONCORD training, FedAvg, and cross-client contrastive interaction. This
-repository contains the implementation, baseline adapters, experiment scripts,
-and saved tables/plotting inputs for the FederatedBatch manuscript.
-The output is a latent embedding, not a corrected gene-expression matrix.
-
-## Figure 5 and Supplementary Tables S6–S7
-
-[View Figure 5](figures/final/figure5/Figure5.pdf) · [Reproduction instructions](analysis/figure5/README.md) · [Analysis methods](analysis/figure5/METHODS.md)
-
-For a quick offline check of the six panels and both tables, run the following
-from the repository root with Python 3.12. This step needs no additional
-packages, model checkpoints or data downloads.
-
-```bash
-python analysis/figure5/verify.py --repo .
-```
-
-The Lung evaluation uses frozen Figure 3 representations. Full recomputation
-requires the documented inputs and a separate Python 3.12 environment.
-The original training environment remains on Python 3.10.
+FederatedBatch corrects batch effects in single-cell RNA-seq data by learning
+a shared cell embedding across sites. Each site trains a CONCORD encoder and
+keeps its expression matrix local. FederatedBatch combines model updates with
+FedAvg and uses aggregated statistics for cross-client contrastive learning.
 
 ## Installation
 
-Run commands from the repository root. The native environment specifies
-Python 3.10.13, PyTorch 2.1.2 and CUDA 11.8; Python dependencies are listed in
-`pyproject.toml`. The small example below runs on CPU.
+The [Conda environment](environment/federatedbatch.yml) uses Python 3.10 and PyTorch 2.1.2.
 
 ```bash
+git clone https://github.com/peiheng-jia/FederatedBatch.git
+cd FederatedBatch
 conda env create -f environment/federatedbatch.yml
 conda activate federatedbatch
 python -m pip install -e .
 ```
 
-FedscGen has a separate environment (`environment/fedscgen.yml`). Figure 1
-rendering uses R with `ggplot2`, `dplyr` and `cowplot`; Figure 5 secure-computation
-experiments require a separate SecretFlow-SPU/JAX environment. See the
-[environment notes](docs/reproduction.md#environments-and-inputs).
-
-The paper commands for Figures 3-5 are written for Bash (including WSL on
-Windows), not PowerShell. The minimal CPU example is independent of those shell
-snippets and does not require Git metadata or a GPU.
-
-## Data download
-
-Download the following processed scIB datasets from the
-[official Figshare collection](https://doi.org/10.6084/m9.figshare.12420968).
-Large datasets and checkpoints are not included in Git.
-
-| Dataset | Required filename in `data/` | Cells / batches / cell types |
-|---|---|---|
-| Pancreas | `pancreas.h5ad` | 16382 / 9 / 14 |
-| Immune | `Immune_ALL_human.h5ad` | 33506 / 10 / 16 |
-| Lung | `Lung_atlas_public.h5ad` | 32472 / 16 / 17 |
-
-For browser-downloaded files:
-
-```bash
-python scripts/prepare/prepare_data.py --source-dir /path/to/downloads --dataset all
-python scripts/prepare/prepare_data.py --verify-only --dataset all
-```
-
-Alternatively, the datasets can be downloaded using:
-
-```bash
-python scripts/prepare/download_data.py --dataset all
-```
-
-If automatic downloading is unavailable, download the datasets manually from
-the official scIB Figshare collection. Required filenames, byte sizes and
-SHA-256 checksums are provided in `data/datasets.json`. Detailed instructions
-are available in [Data Preparation](data/README.md).
-
-## Preprocessing
-
-The paper loaders restore `layers['counts']`, harmonize batch/cell-type labels,
-and use 2,000 HVGs with library-size normalization (`target_sum=10000`) and
-`log1p`. Normalization is applied across the full gene set before subsetting
-model features. Figure 1 uses its saved feature list and fixed partition;
-Figure 4 determines HVGs from training batches and applies the corrected
-full-gene normalization to held-out data before selecting those HVGs.
-The scripts perform these steps; do not normalize the downloaded files again
-before passing them to a paper experiment.
-
 ## Quick start
+
+The [CPU example](examples/minimal.py) simulates two clients using synthetic data.
+Run it from the repository root.
 
 ```bash
 python examples/minimal.py
 ```
 
-This example creates a small count-like AnnData input (64 cells, 24 genes,
-two batches), runs two CPU communication rounds through the existing
-`train_federated` function with private RoundOnce A/B interaction, saves the
-embedding/checkpoint, and checks inference after loading the checkpoint.
-No dataset download or cell-type labels are required. Outputs are under
-`results/runs/minimal/`: `embedding.h5ad` contains
-`obsm['X_federatedbatch']`, `model.pt` holds the model, and `config.yaml`
-records the example settings. Choose a new `--output` directory to run again.
+Read the cell embeddings from `obsm["X_federatedbatch"]` in
+`results/runs/minimal/embedding.h5ad`. Choose a new `--output` directory for each run.
 
-To try a small custom `.h5ad`:
+For your own AnnData file, provide unnormalized counts in `X` or `layers["counts"]`
+and batch labels in `obs["batch"]`. Use unique cell and gene names, at least two
+genes, and at least two batches with eight or more cells each.
 
 ```bash
-python examples/minimal.py --input /path/to/small_counts.h5ad --output results/runs/custom
+python examples/minimal.py --input counts.h5ad --output results/runs/custom
 ```
 
-Use unnormalized count-like `X` or `layers['counts']`, unique cell/gene names,
-and `obs['batch']` with at least two batches and eight cells per batch. The
-example uses all supplied genes and reduced model/training settings. It is a
-usage demonstration, not a paper benchmark or a validation of the paper's
-privacy budget. It simulates clients in one process.
+## Data preparation
 
-
-## Paper results
-
-The direct experiment, summary and plotting commands for Figures 1-5 are in
-[paper reproduction commands](docs/reproduction.md).
-The [experiment entry-point guide](experiments/README.md) lists the final
-commands; shared helpers live in `src/federatedbatch/experiment_support/`
-and plotting scripts in `scripts/render/` and `analysis/figure5/`. Full paper runs use seeds `218, 394, 542, 639, 788, 814, 880` and
-can be expensive. New outputs go under `results/reproduction/`.
-
-For example, redraw Figure 3 from the saved metrics and UMAP coordinates:
+For the manuscript experiments, download and verify the Pancreas, Immune,
+and Lung datasets from [scIB](https://doi.org/10.6084/m9.figshare.12420968)
+(3.4 GB total).
 
 ```bash
-python scripts/render/render_figure3_publication.py --input results/final_summaries/figure3 --output figures/redraw/figure3
+python scripts/prepare/download_data.py --dataset all
+python scripts/prepare/prepare_data.py --verify-only --dataset all
 ```
 
-Saved-result redraws do not rerun experiments. Figure 3 PCA statistics retain
-seven seed-specific evaluations. The authors drew the schematics in Figures 1A and 4A separately.
+The experiment scripts handle normalization and gene selection. See the
+[data guide](data/README.md) for manual downloads, checksums, and preprocessing.
 
-## Reproducibility Notes
+## Reproducing manuscript results
 
-The repository provides the FederatedBatch implementation, a tested usage
-example, and the configurations and scripts associated with the reported
-experiments. Full benchmark reproduction requires the corresponding datasets
-and computational environments. Detailed instructions are provided in the
-[Reproducibility Guide](docs/reproduction.md).
+Follow the [reproduction guide](docs/reproduction.md) to rerun experiments
+or redraw figures from saved results. The authors drew Figures 1A and 4A separately.
 
-The privacy accounting covers one cell contribution to a single cross-client
-A/B release with all other inputs fixed. It does not cover model updates,
-the full training process or a donor's entire sample. The donor analysis is
-empirical. Secure computation is evaluated in a local three-party ABY3
-proof of concept.
+| Manuscript | Analysis | Data for supplementary tables |
+| --- | --- | --- |
+| [Figure 1](figures/final/figure1/) | Pancreas benchmark | [S2 · Paired tests](results/final_summaries/figure1/paired_statistics.csv) |
+| [Figure 2](figures/final/figure2/) | Cross-client interaction ablation | [S3 · Paired tests](results/final_summaries/figure2/paired_statistics_final.csv) |
+| [Figure 3](figures/final/figure3/) | Pancreas, Immune, and Lung benchmarks | [S1 · Summary metrics](results/final_summaries/figure3/summary_statistics.csv) and [S4 · Paired tests](results/final_summaries/figure3/paired_statistics.csv) |
+| [Figure 4](figures/final/figure4/) | Leave-one-batch-out evaluation | [S5 · Paired tests](results/final_summaries/figure4/FIGURE4_PAIRED_TESTS.csv) |
+| [Figure 5](figures/final/figure5/) | [Privacy and secure computation](analysis/figure5/README.md) | [S6 · Pancreas](analysis/figure5/expected/Table_S6.csv) and [S7 · Lung](analysis/figure5/expected/Table_S7.csv) |
+
+Differential privacy applies to one cell’s contribution to a single cross-client
+A/B release with other inputs fixed. The guarantee does not extend to model
+updates, the full training run, or all cells from a donor. We evaluate donor-level
+reconstruction empirically and test secure computation in a local three-party ABY3 setup.
 
 ## Citation
 
-Use [CITATION.cff](CITATION.cff) for the software authors and manuscript title.
-Please also cite CONCORD and, when using its baseline, FedscGen; source links
-and the FedscGen publication DOI are in [third-party notices](THIRD_PARTY_LICENSES.md).
-The [v0.3.0 archive](https://doi.org/10.5281/zenodo.23694614) predates
-the Lung donor analysis and Tables S6–S7.
+Please cite [FederatedBatch](CITATION.cff) and CONCORD.
+Cite FedscGen if you use its baseline.
+
+[Zenodo archive for v0.3.0](https://doi.org/10.5281/zenodo.23694614)
 
 ## License
 
-FederatedBatch is distributed under the [MIT License](LICENSE). CONCORD's MIT
-notice and FedscGen's Apache-2.0/BSD-3-Clause notices, attribution and local
-patch records are retained; see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+FederatedBatch is available under the [MIT License](LICENSE).
+See [third-party notices](THIRD_PARTY_LICENSES.md) for CONCORD and FedscGen.
